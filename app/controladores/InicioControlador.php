@@ -89,8 +89,7 @@ class InicioControlador extends Controller {
             require_once __DIR__ . '/../modelos/acceso_centro.php';
             $usuarioId = (int) $_SESSION['usuario_id'];
             $faltas = FaltaAsistencia::contarDeUsuario($usuarioId);
-            $ultimo = AccesoCentro::ultimoDeUsuario($usuarioId);
-            $dentro = $ultimo !== null && $ultimo['tipo'] === 'entrada';
+            $dentro = AccesoCentro::estaDentro($usuarioId);
         }
         $this->renderFrontend('frontend/inicioUsuario', [
             'faltas_total' => $faltas,

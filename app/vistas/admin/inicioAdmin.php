@@ -117,7 +117,7 @@
             <article class="gp-admin-chart gp-admin-dentro">
                 <header>
                     <h3 class="gp-admin-chart__title">Usuarios en el centro</h3>
-                    <p class="gp-admin-kpi__meta">Una entrada sin salida posterior cuenta como una persona dentro.</p>
+                    <p class="gp-admin-kpi__meta">Solo cuentan entradas de hoy sin salida. Al cambiar de día se consideran fuera.</p>
                 </header>
                 <p class="gp-admin-kpi__value"><?= $dentroAhora ?></p>
                 <?php
