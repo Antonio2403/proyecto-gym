@@ -5,7 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/database.php';
 
 /**
- * Códigos QR de entrada y salida. El último código de cada persona decide si sigue dentro.
+ * Códigos QR de entrada y salida.
+ * Una entrada solo cuenta como «dentro» el mismo día; al cambiar de día se considera fuera.
  */
 class AccesoCentro
 {
@@ -31,11 +32,26 @@ class AccesoCentro
         return is_array($row) ? self::fila($row) : null;
     }
 
+    /**
+     * @param array{tipo?: string, creado_en?: string}|null $ultimo
+     */
+    public static function entradaVigenteHoy(?array $ultimo): bool
+    {
+        if ($ultimo === null || ($ultimo['tipo'] ?? '') !== 'entrada') {
+            return false;
+        }
+
+        return self::esDeHoy((string) ($ultimo['creado_en'] ?? ''));
+    }
+
+    public static function estaDentro(int $usuarioId): bool
+    {
+        return self::entradaVigenteHoy(self::ultimoDeUsuario($usuarioId));
+    }
+
     public static function siguienteTipo(int $usuarioId): string
     {
-        $ultimo = self::ultimoDeUsuario($usuarioId);
-
-        return ($ultimo !== null && $ultimo['tipo'] === 'entrada') ? 'salida' : 'entrada';
+        return self::estaDentro($usuarioId) ? 'salida' : 'entrada';
     }
 
     /**
@@ -105,9 +121,7 @@ class AccesoCentro
     public static function resumenAdmin(): array
     {
         $db = BasedeDatos::Conectar();
-        $tz = new DateTimeZone(date_default_timezone_get());
-        $hoy = new DateTimeImmutable('today', $tz);
-        $manana = $hoy->modify('+1 day');
+        [$inicioHoy, $inicioManana] = self::limitesDiaActual();
 
         $cuentas = $db->prepare(
             'SELECT tipo, COUNT(*) AS n
@@ -115,7 +129,7 @@ class AccesoCentro
              WHERE creado_en >= ? AND creado_en < ?
              GROUP BY tipo'
         );
-        $cuentas->execute([$hoy->format('Y-m-d H:i:s'), $manana->format('Y-m-d H:i:s')]);
+        $cuentas->execute([$inicioHoy, $inicioManana]);
         $entradas = 0;
         $salidas = 0;
         foreach ($cuentas->fetchAll(PDO::FETCH_ASSOC) as $fila) {
@@ -126,7 +140,7 @@ class AccesoCentro
             }
         }
 
-        $st = $db->query(
+        $st = $db->prepare(
             'SELECT TRIM(CONCAT(u.nombre, \' \', u.apellido1)) AS nombre, a.creado_en
              FROM acceso_centro a
              INNER JOIN (
@@ -136,16 +150,17 @@ class AccesoCentro
              ) ult ON ult.id = a.id
              INNER JOIN usuarios u ON u.id = a.usuario_id
              WHERE a.tipo = \'entrada\'
+               AND a.creado_en >= ?
+               AND a.creado_en < ?
              ORDER BY a.creado_en ASC, u.nombre ASC'
         );
+        $st->execute([$inicioHoy, $inicioManana]);
         $personas = [];
-        if ($st !== false) {
-            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $fila) {
-                $personas[] = [
-                    'nombre' => trim((string) ($fila['nombre'] ?? '')),
-                    'desde' => (string) ($fila['creado_en'] ?? ''),
-                ];
-            }
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $fila) {
+            $personas[] = [
+                'nombre' => trim((string) ($fila['nombre'] ?? '')),
+                'desde' => (string) ($fila['creado_en'] ?? ''),
+            ];
         }
 
         return [
@@ -153,6 +168,37 @@ class AccesoCentro
             'entradas_hoy' => $entradas,
             'salidas_hoy' => $salidas,
             'personas' => $personas,
+        ];
+    }
+
+    private static function esDeHoy(string $creadoEn): bool
+    {
+        $creadoEn = trim($creadoEn);
+        if ($creadoEn === '') {
+            return false;
+        }
+        $tz = new DateTimeZone(date_default_timezone_get());
+        try {
+            $cuando = new DateTimeImmutable($creadoEn, $tz);
+        } catch (Exception $e) {
+            return false;
+        }
+        $hoy = new DateTimeImmutable('today', $tz);
+
+        return $cuando->format('Y-m-d') === $hoy->format('Y-m-d');
+    }
+
+    /**
+     * @return array{0: string, 1: string}
+     */
+    private static function limitesDiaActual(): array
+    {
+        $tz = new DateTimeZone(date_default_timezone_get());
+        $hoy = new DateTimeImmutable('today', $tz);
+
+        return [
+            $hoy->format('Y-m-d H:i:s'),
+            $hoy->modify('+1 day')->format('Y-m-d H:i:s'),
         ];
     }
 

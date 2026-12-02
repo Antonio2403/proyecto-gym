@@ -19,8 +19,8 @@
                 <h2 class="gp-user-qr__title"><?= $gpDentro ? 'Generar salida' : 'Generar entrada' ?></h2>
                 <p class="gp-user-qr__text">
                     <?= $gpDentro
-                        ? 'Ya estás dentro. El siguiente código, en el mismo sitio, será de salida.'
-                        : 'Genera el QR de entrada. El siguiente, en el mismo sitio, será de salida.' ?>
+                        ? 'Ya estás dentro hoy. El siguiente código, en el mismo sitio, será de salida.'
+                        : 'Genera el QR de entrada. Si cambias de día, se vuelve a pedir entrada.' ?>
                 </p>
                 <form method="post" action="<?= htmlspecialchars(url('/usuario/acceso')) ?>" data-gp-generar-acceso>
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">

@@ -1,7 +1,10 @@
 <?php
 $ultimo = is_array($ultimo ?? null) ? $ultimo : null;
 $siguiente = ($siguiente ?? 'entrada') === 'salida' ? 'salida' : 'entrada';
-$dentro = $ultimo !== null && ($ultimo['tipo'] ?? '') === 'entrada';
+$dentro = AccesoCentro::entradaVigenteHoy($ultimo);
+$entradaCaducada = $ultimo !== null
+    && ($ultimo['tipo'] ?? '') === 'entrada'
+    && !$dentro;
 $qrUrl = '';
 if ($ultimo !== null && preg_match('/^[a-f0-9]{32}$/', (string) ($ultimo['token'] ?? ''))) {
     $qrUrl = app_url_absolute('/acceso/' . $ultimo['token']);
@@ -15,7 +18,7 @@ if ($ultimo !== null && ($ultimo['creado_en'] ?? '') !== '') {
     <div class="gp-page-header">
         <span class="gp-badge mb-2">Tu cuenta</span>
         <h1 class="text-[2rem] mb-0">Entrada y salida</h1>
-        <p class="text-slate-500 mb-0 mt-2">El mismo botón genera el código de entrar y el de salir. Si el último fue de entrada, el siguiente es de salida.</p>
+        <p class="text-slate-500 mb-0 mt-2">El mismo botón genera el código de entrar y el de salir. La presencia solo vale el día de la entrada.</p>
     </div>
 
     <div class="gp-stat-card" style="max-width: 36rem;">
@@ -29,6 +32,8 @@ if ($ultimo !== null && ($ultimo['creado_en'] ?? '') !== '') {
         <p class="text-slate-500 text-sm mb-4">
             <?php if ($dentro): ?>
                 Tu último código fue de entrada<?= $cuando !== '' ? ' el ' . htmlspecialchars($cuando) : '' ?>. El siguiente será de salida.
+            <?php elseif ($entradaCaducada): ?>
+                Tu entrada<?= $cuando !== '' ? ' del ' . htmlspecialchars($cuando) : ' anterior' ?> ya no cuenta: al cambiar de día se considera fuera. El siguiente código será de entrada.
             <?php elseif ($ultimo !== null): ?>
                 Tu último código fue de salida<?= $cuando !== '' ? ' el ' . htmlspecialchars($cuando) : '' ?>. El siguiente será de entrada.
             <?php else: ?>
@@ -36,10 +41,14 @@ if ($ultimo !== null && ($ultimo['creado_en'] ?? '') !== '') {
             <?php endif; ?>
         </p>
 
-        <?php if ($qrUrl !== ''): ?>
-            <div class="gp-qr-frame mb-3" data-gp-qr="<?= htmlspecialchars($qrUrl, ENT_QUOTES, 'UTF-8') ?>" role="img" aria-label="Código QR de <?= $ultimo['tipo'] === 'entrada' ? 'entrada' : 'salida' ?>"></div>
-            <p class="font-semibold mb-1"><?= $ultimo['tipo'] === 'entrada' ? 'Entrada' : 'Salida' ?><?= $cuando !== '' ? ' · ' . htmlspecialchars($cuando) : '' ?></p>
-            <p class="text-slate-500 text-sm mb-4">Enséñalo en la puerta. El centro cuenta una persona dentro por cada entrada que aún no tiene salida.</p>
+        <?php if ($qrUrl !== '' && $dentro): ?>
+            <div class="gp-qr-frame mb-3" data-gp-qr="<?= htmlspecialchars($qrUrl, ENT_QUOTES, 'UTF-8') ?>" role="img" aria-label="Código QR de entrada"></div>
+            <p class="font-semibold mb-1">Entrada<?= $cuando !== '' ? ' · ' . htmlspecialchars($cuando) : '' ?></p>
+            <p class="text-slate-500 text-sm mb-4">Enséñalo en la puerta. Si no sales hoy, mañana la app te pedirá de nuevo entrada.</p>
+        <?php elseif ($qrUrl !== '' && ($ultimo['tipo'] ?? '') === 'salida'): ?>
+            <div class="gp-qr-frame mb-3" data-gp-qr="<?= htmlspecialchars($qrUrl, ENT_QUOTES, 'UTF-8') ?>" role="img" aria-label="Código QR de salida"></div>
+            <p class="font-semibold mb-1">Salida<?= $cuando !== '' ? ' · ' . htmlspecialchars($cuando) : '' ?></p>
+            <p class="text-slate-500 text-sm mb-4">Enséñalo en la puerta. El siguiente código será de entrada.</p>
         <?php endif; ?>
 
         <form method="post" action="<?= htmlspecialchars(url('/usuario/acceso')) ?>">
