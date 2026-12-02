@@ -24,6 +24,18 @@ class AdminControlador extends Controller
         $this->renderAdmin('admin/verClientes', []);
     }
 
+    public function usuariosEnCentro(): void
+    {
+        $this->requireAdmin();
+        require_once __DIR__ . '/../modelos/acceso_centro.php';
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = (int) ($_GET['per_page'] ?? 20);
+        $listado = AccesoCentro::personasDentroHoy($page, $perPage);
+        $this->renderAdmin('admin/usuariosEnCentro', [
+            'listado' => $listado,
+        ]);
+    }
+
     public function cancelarPlanCliente(): void
     {
         $this->requireAdmin();

@@ -113,6 +113,8 @@
             $acceso = is_array($acceso_centro ?? null) ? $acceso_centro : [];
             $dentroAhora = (int) ($acceso['dentro'] ?? 0);
             $personasDentro = is_array($acceso['personas'] ?? null) ? $acceso['personas'] : [];
+            $previewDentro = max(1, (int) ($acceso['personas_preview'] ?? 8));
+            $hayMasDentro = $dentroAhora > count($personasDentro);
             ?>
             <article class="gp-admin-chart gp-admin-dentro">
                 <header>
@@ -148,6 +150,14 @@
                             </li>
                         <?php endforeach; ?>
                     </ul>
+                    <?php if ($hayMasDentro): ?>
+                        <p class="gp-admin-kpi__meta mt-3 mb-2">
+                            Mostrando las primeras <?= count($personasDentro) ?> de <?= $dentroAhora ?>.
+                        </p>
+                        <a href="<?= htmlspecialchars(url('/admin/usuarios-en-centro')) ?>" class="btn btn-outline-secondary btn-sm">
+                            Ver todas
+                        </a>
+                    <?php endif; ?>
                 <?php endif; ?>
             </article>
 

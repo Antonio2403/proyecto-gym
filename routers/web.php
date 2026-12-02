@@ -78,6 +78,7 @@ controller($router, 'post', '/admin/recuperacion-cuenta/cerrar-ticket', 'AdminCo
 controller($router, 'get', '/admin/config-seguridad', 'AdminControlador@configSeguridad');
 controller($router, 'post', '/admin/config-seguridad', 'AdminControlador@guardarConfigSeguridad');
 controller($router, 'get', '/admin/verClientes', 'AdminControlador@verClientes');
+controller($router, 'get', '/admin/usuarios-en-centro', 'AdminControlador@usuariosEnCentro');
 controller($router, 'get', '/admin/ajax/clientes', 'AdminAjaxControlador@clientes');
 controller($router, 'get', '/admin/ajax/monitores', 'AdminAjaxControlador@monitores');
 controller($router, 'get', '/admin/ajax/subscripciones', 'AdminAjaxControlador@subscripciones');

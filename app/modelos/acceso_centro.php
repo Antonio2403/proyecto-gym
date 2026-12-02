@@ -140,9 +140,35 @@ class AccesoCentro
             }
         }
 
-        $st = $db->prepare(
-            'SELECT TRIM(CONCAT(u.nombre, \' \', u.apellido1)) AS nombre, a.creado_en
-             FROM acceso_centro a
+        $listado = self::personasDentroHoy(1, 8);
+
+        return [
+            'dentro' => (int) ($listado['total'] ?? 0),
+            'entradas_hoy' => $entradas,
+            'salidas_hoy' => $salidas,
+            'personas' => $listado['personas'],
+            'personas_preview' => (int) ($listado['per_page'] ?? 8),
+            'personas_total_pages' => (int) ($listado['total_pages'] ?? 1),
+        ];
+    }
+
+    /**
+     * @return array{
+     *   personas: list<array{nombre: string, desde: string}>,
+     *   total: int,
+     *   page: int,
+     *   per_page: int,
+     *   total_pages: int
+     * }
+     */
+    public static function personasDentroHoy(int $page = 1, int $perPage = 20): array
+    {
+        $page = max(1, $page);
+        $perPage = min(50, max(5, $perPage));
+        $db = BasedeDatos::Conectar();
+        [$inicioHoy, $inicioManana] = self::limitesDiaActual();
+
+        $from = 'FROM acceso_centro a
              INNER JOIN (
                  SELECT usuario_id, MAX(id) AS id
                  FROM acceso_centro
@@ -151,8 +177,19 @@ class AccesoCentro
              INNER JOIN usuarios u ON u.id = a.usuario_id
              WHERE a.tipo = \'entrada\'
                AND a.creado_en >= ?
-               AND a.creado_en < ?
-             ORDER BY a.creado_en ASC, u.nombre ASC'
+               AND a.creado_en < ?';
+
+        $count = $db->prepare('SELECT COUNT(*) ' . $from);
+        $count->execute([$inicioHoy, $inicioManana]);
+        $total = (int) $count->fetchColumn();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $totalPages);
+
+        $st = $db->prepare(
+            'SELECT TRIM(CONCAT(u.nombre, \' \', u.apellido1)) AS nombre, a.creado_en
+             ' . $from . '
+             ORDER BY a.creado_en ASC, u.nombre ASC
+             LIMIT ' . (int) $perPage . ' OFFSET ' . (int) (($page - 1) * $perPage)
         );
         $st->execute([$inicioHoy, $inicioManana]);
         $personas = [];
@@ -164,10 +201,11 @@ class AccesoCentro
         }
 
         return [
-            'dentro' => count($personas),
-            'entradas_hoy' => $entradas,
-            'salidas_hoy' => $salidas,
             'personas' => $personas,
+            'total' => $total,
+            'page' => $page,
+            'per_page' => $perPage,
+            'total_pages' => $totalPages,
         ];
     }
 
