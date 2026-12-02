@@ -45,6 +45,15 @@ class FaltaAsistencia
         $marca = $db->prepare("UPDATE inscripciones SET asistio = 'N' WHERE id = ?");
         $marca->execute([$inscripcionId]);
 
+        if (self::contarDeCliente((int) $sesion['cliente_id']) === 3) {
+            try {
+                require_once dirname(__DIR__, 2) . '/core/helpers/falta_notificaciones.php';
+                gp_falta_notificar_tercera((int) $sesion['cliente_id']);
+            } catch (Throwable $e) {
+                error_log('[Spartum faltas] aviso 3.ª falta: ' . $e->getMessage());
+            }
+        }
+
         return ['ok' => true];
     }
 
@@ -106,6 +115,22 @@ class FaltaAsistencia
         }
 
         return $out;
+    }
+
+    public static function contarDeCliente(int $clienteId): int
+    {
+        if ($clienteId <= 0) {
+            return 0;
+        }
+        $db = BasedeDatos::Conectar();
+        $st = $db->prepare(
+            'SELECT COUNT(*)
+             FROM falta_asistencia
+             WHERE cliente_id = ?'
+        );
+        $st->execute([$clienteId]);
+
+        return (int) $st->fetchColumn();
     }
 
     public static function contarDeUsuario(int $usuarioId): int
