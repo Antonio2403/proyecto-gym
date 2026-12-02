@@ -113,7 +113,6 @@
             $acceso = is_array($acceso_centro ?? null) ? $acceso_centro : [];
             $dentroAhora = (int) ($acceso['dentro'] ?? 0);
             $personasDentro = is_array($acceso['personas'] ?? null) ? $acceso['personas'] : [];
-            $previewDentro = max(1, (int) ($acceso['personas_preview'] ?? 8));
             $hayMasDentro = $dentroAhora > count($personasDentro);
             ?>
             <article class="gp-admin-chart gp-admin-dentro">
