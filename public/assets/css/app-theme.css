@@ -2271,7 +2271,7 @@ body.gp-cookie-open {
 
 .gp-schedule-layout {
     display: flex;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 0.75rem;
     padding: 0 0.15rem 0.35rem 0.85rem;
 }
@@ -2279,17 +2279,20 @@ body.gp-cookie-open {
 .gp-schedule-layout__table {
     flex: 1 1 auto;
     min-width: 0;
+    align-self: flex-start;
 }
 
 .gp-schedule-filter {
     flex: 0 0 16.5rem;
     align-self: stretch;
     margin: 0 0 1.25rem 0.15rem;
+    min-height: 0;
 }
 
 .gp-schedule-filter__sticky {
     position: sticky;
     top: 5.25rem;
+    z-index: 15;
     display: flex;
     flex-direction: column;
     max-height: calc(100svh - 6.5rem);
@@ -2298,6 +2301,7 @@ body.gp-cookie-open {
     border-radius: 0.85rem;
     background: #fff;
     box-shadow: 0 8px 22px rgba(30, 41, 59, 0.06);
+    overscroll-behavior: contain;
 }
 
 .gp-schedule-filter__label {
@@ -2391,6 +2395,7 @@ body.gp-cookie-open {
 
     .gp-schedule-filter__sticky {
         top: 4.35rem;
+        max-height: calc(100svh - 5.25rem);
         padding: 0.7rem 0.45rem 0.6rem;
     }
 
