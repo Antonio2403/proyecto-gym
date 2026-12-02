@@ -82,29 +82,30 @@
                 <p>Semana del <?= htmlspecialchars((string) ($stats['semana_etiqueta'] ?? '')) ?></p>
             </header>
 
+            <?php
+            $citasPendientes = (int) ($stats['citas_pendientes'] ?? 0);
+            $citasConfirmadas = (int) ($stats['citas_confirmadas'] ?? 0);
+            ?>
             <div class="gp-admin-kpis">
                 <article class="gp-admin-kpi">
                     <p class="gp-admin-kpi__value"><?= (int) ($stats['clientes_activos'] ?? 0) ?></p>
-                    <h3>Con plan activo</h3>
-                    <p><?= htmlspecialchars($textoCuenta($altasMes, 'alta', 'altas')) ?> · <?= htmlspecialchars($textoCuenta($bajasMes, 'baja', 'bajas')) ?> este mes</p>
+                    <h3 class="gp-admin-kpi__label">Con plan activo</h3>
+                    <p class="gp-admin-kpi__meta"><?= htmlspecialchars($textoCuenta($altasMes, 'alta', 'altas')) ?> · <?= htmlspecialchars($textoCuenta($bajasMes, 'baja', 'bajas')) ?> este mes</p>
                 </article>
                 <article class="gp-admin-kpi">
                     <p class="gp-admin-kpi__value"><?= $ocupacion === null ? '—' : (int) $ocupacion . '%' ?></p>
-                    <h3>Ocupación</h3>
-                    <p><?= (int) ($stats['sesiones'] ?? 0) === 0 ? 'Sin clases esta semana' : 'Inscritos entre las plazas de la semana' ?></p>
+                    <h3 class="gp-admin-kpi__label">Ocupación</h3>
+                    <p class="gp-admin-kpi__meta"><?= (int) ($stats['sesiones'] ?? 0) === 0 ? 'Sin clases esta semana' : 'Inscritos entre las plazas de la semana' ?></p>
                 </article>
                 <article class="gp-admin-kpi">
                     <p class="gp-admin-kpi__value"><?= (int) ($stats['canceladas'] ?? 0) ?></p>
-                    <h3>Clases canceladas</h3>
-                    <p>No llegaron a 5 personas</p>
+                    <h3 class="gp-admin-kpi__label">Clases canceladas</h3>
+                    <p class="gp-admin-kpi__meta">No llegaron a 5 personas</p>
                 </article>
                 <article class="gp-admin-kpi">
-                    <div class="gp-admin-kpi__split">
-                        <p><strong><?= (int) ($stats['citas_pendientes'] ?? 0) ?></strong><span>pendientes</span></p>
-                        <p><strong><?= (int) ($stats['citas_confirmadas'] ?? 0) ?></strong><span>confirmadas</span></p>
-                    </div>
-                    <h3>Fisioterapia</h3>
-                    <p>Solicitadas y confirmadas desde hoy</p>
+                    <p class="gp-admin-kpi__value"><?= $citasPendientes ?> · <?= $citasConfirmadas ?></p>
+                    <h3 class="gp-admin-kpi__label">Fisioterapia</h3>
+                    <p class="gp-admin-kpi__meta"><?= htmlspecialchars($textoCuenta($citasPendientes, 'pendiente', 'pendientes')) ?> · <?= htmlspecialchars($textoCuenta($citasConfirmadas, 'confirmada', 'confirmadas')) ?> desde hoy</p>
                 </article>
             </div>
 
@@ -115,8 +116,8 @@
             ?>
             <article class="gp-admin-chart gp-admin-dentro">
                 <header>
-                    <h3>Usuarios en el centro</h3>
-                    <p>Una entrada sin salida posterior cuenta como una persona dentro.</p>
+                    <h3 class="gp-admin-chart__title">Usuarios en el centro</h3>
+                    <p class="gp-admin-kpi__meta">Una entrada sin salida posterior cuenta como una persona dentro.</p>
                 </header>
                 <p class="gp-admin-kpi__value"><?= $dentroAhora ?></p>
                 <?php
@@ -126,12 +127,12 @@
                     return ($n === 1 ? '1 ' . $uno : $n . ' ' . $varios);
                 };
                 ?>
-                <p class="text-slate-500 mb-4">
+                <p class="gp-admin-kpi__meta gp-admin-dentro__meta">
                     <?= htmlspecialchars($textoCuentaHoy($entradasHoy, 'entrada', 'entradas')) ?> hoy
                     · <?= htmlspecialchars($textoCuentaHoy($salidasHoy, 'salida', 'salidas')) ?> hoy
                 </p>
                 <?php if ($personasDentro === []): ?>
-                    <p class="gp-admin-chart__empty">Ahora mismo no hay nadie dentro.</p>
+                    <p class="gp-admin-kpi__meta gp-admin-chart__empty">Ahora mismo no hay nadie dentro.</p>
                 <?php else: ?>
                     <ul class="gp-dentro-lista">
                         <?php foreach ($personasDentro as $persona): ?>
@@ -140,9 +141,9 @@
                             $desdeTxt = $desde !== '' ? date('d/m/Y H:i', strtotime($desde)) : '';
                             ?>
                             <li>
-                                <strong><?= htmlspecialchars((string) ($persona['nombre'] ?? 'Socio')) ?></strong>
+                                <span class="gp-dentro-lista__name"><?= htmlspecialchars((string) ($persona['nombre'] ?? 'Socio')) ?></span>
                                 <?php if ($desdeTxt !== ''): ?>
-                                    <span>dentro desde <?= htmlspecialchars($desdeTxt) ?></span>
+                                    <span class="gp-dentro-lista__meta">dentro desde <?= htmlspecialchars($desdeTxt) ?></span>
                                 <?php endif; ?>
                             </li>
                         <?php endforeach; ?>
@@ -153,8 +154,8 @@
             <div class="gp-admin-charts">
                 <article class="gp-admin-chart">
                     <header>
-                        <h3>Ocupación por clase</h3>
-                        <p>Plazas cubiertas en cada actividad de la semana.</p>
+                        <h3 class="gp-admin-chart__title">Ocupación por clase</h3>
+                        <p class="gp-admin-kpi__meta">Plazas cubiertas en cada actividad de la semana.</p>
                     </header>
                     <?php if ($porClase === []): ?>
                         <p class="gp-admin-chart__empty">No hay clases programadas esta semana.</p>
@@ -179,8 +180,8 @@
 
                 <article class="gp-admin-chart">
                     <header>
-                        <h3>Reservas por día</h3>
-                        <p>Inscripciones de lunes a sábado.</p>
+                        <h3 class="gp-admin-chart__title">Reservas por día</h3>
+                        <p class="gp-admin-kpi__meta">Inscripciones de lunes a sábado.</p>
                     </header>
                     <div class="gp-weekbars">
                         <?php foreach ($porDia as $dia): ?>
@@ -197,8 +198,8 @@
 
                 <article class="gp-admin-chart">
                     <header>
-                        <h3>Planes activos</h3>
-                        <p>Reparto de las suscripciones en vigor.</p>
+                        <h3 class="gp-admin-chart__title">Planes activos</h3>
+                        <p class="gp-admin-kpi__meta">Reparto de las suscripciones en vigor.</p>
                     </header>
                     <div class="gp-plans">
                         <div class="gp-donut">

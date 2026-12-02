@@ -411,16 +411,18 @@
     font-size: 1.35rem;
     font-weight: 700;
     letter-spacing: -0.02em;
+    line-height: 1.25;
     color: var(--gp-text, #1e293b);
 }
 
 .gp-admin-stats__head p,
-.gp-admin-chart header p,
-.gp-admin-kpi > p:last-child,
+.gp-admin-kpi__meta,
 .gp-admin-chart__empty {
-    margin: 0.2rem 0 0;
+    margin: 0.3rem 0 0;
     color: var(--gp-muted, #64748b);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
 }
 
 .gp-admin-kpis,
@@ -458,15 +460,29 @@
     flex-wrap: wrap;
     gap: 0.35rem 0.8rem;
     justify-content: space-between;
+    align-items: baseline;
     padding: 0.55rem 0.75rem;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 0.5rem;
 }
 
-.gp-dentro-lista span {
-    color: #64748b;
+.gp-dentro-lista__name {
     font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--gp-text, #1e293b);
+}
+
+.gp-dentro-lista__meta {
+    color: var(--gp-muted, #64748b);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.gp-admin-dentro__meta {
+    margin-bottom: 1rem;
 }
 
 .gp-admin-kpi__value {
@@ -479,39 +495,17 @@
     color: var(--gp-navy, #2c3544);
 }
 
+.gp-admin-kpi__label,
+.gp-admin-chart__title,
 .gp-admin-kpi h3,
 .gp-admin-chart h3 {
     margin: 0.55rem 0 0;
+    font-family: var(--gp-display, "Outfit", sans-serif);
     font-size: 0.95rem;
     font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
     color: var(--gp-text, #1e293b);
-}
-
-.gp-admin-kpi__split {
-    display: flex;
-    gap: 1.25rem;
-}
-
-.gp-admin-kpi__split p {
-    margin: 0;
-}
-
-.gp-admin-kpi__split strong {
-    display: block;
-    font-family: var(--gp-display, "Outfit", sans-serif);
-    font-size: 2rem;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    color: var(--gp-navy, #2c3544);
-}
-
-.gp-admin-kpi__split span {
-    display: block;
-    margin-top: 0.28rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--gp-muted, #64748b);
 }
 
 .gp-admin-charts {
@@ -527,8 +521,13 @@
     margin-bottom: 0.9rem;
 }
 
+.gp-admin-chart__title,
 .gp-admin-chart h3 {
     margin-top: 0;
+}
+
+.gp-admin-chart header .gp-admin-kpi__meta {
+    margin-top: 0.25rem;
 }
 
 .gp-admin-chart__empty {
