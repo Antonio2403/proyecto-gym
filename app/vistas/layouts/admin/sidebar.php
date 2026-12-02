@@ -21,9 +21,9 @@ function gp_admin_nav_active(string $prefix, string $currentPath): string
 ?>
 <div class="gp-admin-page grow">
     <div class="relative w-full px-4 lg:px-6 py-6">
-        <div class="items-start flex flex-wrap -mx-3 -mt-6">
-            <aside class="w-full lg:w-1/4 xl:w-1/6 max-w-full shrink-0 px-3 mt-6">
-                <div class="gp-admin-sidecard p-4 lg:sticky lg:top-0 lg:z-20 gp-vt-chrome" style="top: 5rem;">
+        <div class="gp-admin-shell items-stretch flex flex-wrap -mx-3 -mt-6">
+            <aside class="gp-admin-aside w-full lg:w-1/4 xl:w-1/6 max-w-full shrink-0 px-3 mt-6">
+                <div class="gp-admin-sidecard p-4 gp-vt-chrome">
                     <div class="gp-admin-user-line">
                         <div class="font-semibold text-slate-800"><?= htmlspecialchars($_SESSION['nombre'] ?? 'Usuario') ?></div>
                         <span class="badge rounded-full mt-1 bg-slate-500/25 text-slate-500">
